@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Green & Red Flags Table</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @keyframes colorCycle {
+            0% { filter: hue-rotate(0deg); }
+            25% { filter: hue-rotate(90deg); }
+            50% { filter: hue-rotate(180deg); }
+            75% { filter: hue-rotate(270deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+        
+        .color-cycling {
+            animation: colorCycle 2s ease-in-out infinite;
+        }
+        
+        @keyframes glowEffect {
+            0%, 100% { box-shadow: 0 0 5px rgba(255, 255, 255, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(255, 255, 255, 0.8); }
+        }
+        
+        .glow-effect {
+            animation: glowEffect 2s ease-in-out infinite;
+        }
+        
+        .table-row:hover {
+            transform: translateY(-2px);
+            transition: transform 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen p-4">
+    <div class="container mx-auto max-w-6xl">
+        <h1 class="text-4xl font-bold text-center mb-8 text-green-400">Green & Red Flags</h1>
+        
+        <!-- Green Flags Section -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-semibold mb-4 text-green-500 flex items-center">
+                <i class="fas fa-flag mr-2"></i> Green Flags (Mga Posibleng Magandang Senyas)
+            </h2>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full border-collapse bg-gray-800 rounded-lg overflow-hidden">
+                    <thead>
+                        <tr class="bg-green-700">
+                            <th class="py-3 px-4 text-left">Rule</th>
+                            <th class="py-3 px-4 text-left">Description</th>
+                            <th class="py-3 px-4 text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="greenFlagsTable">
+                        <!-- Green flags will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <!-- Red Flags Section -->
+        <section>
+            <h2 class="text-2xl font-semibold mb-4 text-red-500 flex items-center">
+                <i class="fas fa-exclamation-triangle mr-2"></i> Red Flags (Mga Pulang Senyas - Babala)
+            </h2>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full border-collapse bg-gray-800 rounded-lg overflow-hidden">
+                    <thead>
+                        <tr class="bg-red-700">
+                            <th class="py-3 px-4 text-left">Rule</th>
+                            <th class="py-3 px-4 text-left">Description</th>
+                            <th class="py-3 px-4 text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="redFlagsTable">
+                        <!-- Red flags will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Data for Green Flags
+        const greenFlags = [
+            {
+                rule: "3-Month Rule",
+                description: "Makamove on pagkatapos ng tatlong buwan ay positibo.",
+                icon: "fa-check-circle"
+            },
+            {
+                rule: "4 \"Ber\" Months (Disyembre-Marso)",
+                description: "Makamove on pagkatapos ng apat na buwan ay positibo.",
+                icon: "fa-calendar-alt"
+            },
+            {
+                rule: "1-Year New Year Resolution",
+                description: "Makamove on pagkatapos ng isang taon (365 araw) ay positibo, lalo na kapag nagbago ang taon.",
+                icon: "fa-birthday-cake"
+            }
+        ];
+
+        // Data for Red Flags
+        const redFlags = [
+            {
+                rule: "3-Month Rule",
+                description: "Hindi makamove on matapos ang tatlong buwan, lalo na kung mayroong ikatlong partido (third party).",
+                icon: "fa-times-circle"
+            },
+            {
+                rule: "4 \"Ber\" Months",
+                description: "Hindi makamove on matapos ang apat na buwan (\"ber\" months), lalo na kung mayroong ikatlong partido. Huwag maging tanga; isipin ang oras.",
+                icon: "fa-clock"
+            },
+            {
+                rule: "1-Year New Year",
+                description: "Hindi makamove on matapos ang isang taon (365 araw), lalo na kung nabuntis ka ng iyong ex o ginamit ka bilang rebound. Huwag ulitin ang mga paghihiwalay; kung gawin mo ulit, talagang katangahan.",
+                icon: "fa-heart-broken"
+            },
+            {
+                rule: "7-10 Year Itch (Marriage)",
+                description: "Matapos 3,650 araw (10 taon), ito ay malaking pulang senyas. Kung hindi ka nakakamove on, maaari kang maunahan ng polygamy (maramihang asawa) o bigamy. Huwag hayaan silang gamitin ka; kailangan mong umalis at hanapin ang iba. Mahalaga ang pag-ibig sa sarili.",
+                icon: "fa-ring"
+            }
+        ];
+
+        // Function to populate tables
+        function populateTables() {
+            const greenTableBody = document.getElementById('greenFlagsTable');
+            const redTableBody = document.getElementById('redFlagsTable');
+
+            // Populate Green Flags
+            greenFlags.forEach(flag => {
+                const row = document.createElement('tr');
+                row.className = 'table-row border-b border-gray-700 hover:bg-gray-700 cursor-pointer';
+                
+                row.innerHTML = `
+                    <td class="py-3 px-4">${flag.rule}</td>
+                    <td class="py-3 px-4">${flag.description}</td>
+                    <td class="py-3 px-4 text-center">
+                        <button class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded-md transition-colors duration-300">
+                            <i class="${flag.icon} mr-2"></i> Click Me
+                        </button>
+                    </td>
+                `;
+                
+                greenTableBody.appendChild(row);
+            });
+
+            // Populate Red Flags
+            redFlags.forEach(flag => {
+                const row = document.createElement('tr');
+                row.className = 'table-row border-b border-gray-700 hover:bg-gray-700 cursor-pointer';
+                
+                row.innerHTML = `
+                    <td class="py-3 px-4">${flag.rule}</td>
+                    <td class="py-3 px-4">${flag.description}</td>
+                    <td class="py-3 px-4 text-center">
+                        <button class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-md transition-colors duration-300">
+                            <i class="${flag.icon} mr-2"></i> Click Me
+                        </button>
+                    </td>
+                `;
+                
+                redTableBody.appendChild(row);
+            });
+        }
+
+        // Function to handle clicks and apply effects
+        function setupClickHandlers() {
+            document.addEventListener('click', async function(e) {
+                if (e.target.closest('.table-row') || e.target.closest('button')) {
+                    const button = e.target.closest('button');
+                    if (!button) return;
+
+                    const row = button.closest('tr');
+                    
+                    // Apply glow effect to the button
+                    button.classList.add('glow-effect');
+                    
+                    // Apply color cycling to the row text
+                    const cells = row.querySelectorAll('td');
+                    cells.forEach(cell => cell.classList.add('color-cycling'));
+                    
+                    // Read the description aloud
+                    const descriptionCell = row.querySelector('td:nth-child(2)');
+                    await speakText(descriptionCell.textContent);
+                    
+                    // Remove effects after 2 seconds
+                    setTimeout(() => {
+                        button.classList.remove('glow-effect');
+                        cells.forEach(cell => cell.classList.remove('color-cycling'));
+                    }, 2000);
+                }
+            });
+        }
+
+        // Text-to-speech function
+        function speakText(text) {
+            return new Promise((resolve) => {
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'tl-PH'; // Tagalog language
+                    utterance.rate = 0.9;
+                    utterance.pitch = 1;
+                    
+                    utterance.onend = resolve;
+                    speechSynthesis.speak(utterance);
+                } else {
+                    console.log("Speech synthesis not supported");
+                    resolve();
+                }
+            });
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', () => {
+            populateTables();
+            setupClickHandlers();
+        });
+    </script>
+</body>
+</html>
